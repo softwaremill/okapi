@@ -1,10 +1,10 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotest = "6.2.7"
 ktlint = "12.1.2"
 exposed = "1.6.1"
-jackson = "2.23.0"
-liquibase = "5.0.4"
+jackson = "2.23.1"
+liquibase = "5.0.5"
 testcontainers = "1.21.4"
 postgresql = "42.7.15"
 mysql = "26.10.0"
@@ -26,7 +26,7 @@ pitestTool = "1.17.0"
 pitestJunit5Plugin = "1.2.1"
 # Hibernate ORM 7.x (the line Spring Framework 7.x targets); integration-tests only, to exercise
 # JpaTransactionManager fail-fast extraction.
-hibernate = "7.4.17.Final"
+hibernate = "7.4.18.Final"
 
 [libraries]
 kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
