@@ -184,13 +184,32 @@ Replace `okapi-postgres` with `okapi-mysql`; the okapi publishing API stays the 
 
 ### Kafka
 
-Provide a `KafkaMessageDeliverer` bean with your own producer, and publish with the matching builder:
+Add `okapi-kafka` to your dependencies. If you use Kafka instead of HTTP, you can remove `okapi-http`.
+
+Declare the Kafka producer as a separate bean so Spring closes it on shutdown. Spring Boot's Kafka
+autoconfiguration provides a `ProducerFactory` and `KafkaTemplate`, so declare a `Producer` bean
+for `KafkaMessageDeliverer`. okapi does not close the producer.
 
 ```kotlin
 @Bean
-fun kafkaDeliverer(producer: KafkaProducer<String, String>): KafkaMessageDeliverer =
+fun kafkaProducer(): Producer<String, String> = KafkaProducer(
+    mapOf(
+        ProducerConfig.BOOTSTRAP_SERVERS_CONFIG to "localhost:9092",
+        ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG to StringSerializer::class.java,
+        ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG to StringSerializer::class.java,
+    ),
+)
+
+@Bean
+fun kafkaDeliverer(producer: Producer<String, String>): KafkaMessageDeliverer =
     KafkaMessageDeliverer(producer)
 ```
+
+Creating a producer inline in the deliverer bean leaves its I/O thread and JMX metrics active after
+context shutdown. If you already use Spring for Apache Kafka, you can use `ProducerFactory.createProducer()`
+to create the producer bean.
+
+Publish with the Kafka delivery info builder.
 
 ```kotlin
 outboxPublisher.publish(
@@ -199,7 +218,7 @@ outboxPublisher.publish(
 )
 ```
 
-You can register HTTP and Kafka deliverers together; okapi routes each entry by delivery type. You provide and configure the Kafka producer.
+You can register HTTP and Kafka deliverers together. okapi routes each entry by delivery type.
 
 ## Without Spring Boot
 
